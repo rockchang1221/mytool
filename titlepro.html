@@ -282,8 +282,39 @@
         }
     </style>
 </head>
-<body class="h-screen flex overflow-hidden">
+<body class="h-screen flex flex-col overflow-hidden">
 
+    <div id="site-header" class="shrink-0" data-brand="綜藝字卡"></div>
+    <script>
+      (function () {
+        const mount = document.getElementById('site-header');
+        if (!mount) return;
+        fetch('./header.html')
+          .then((res) => (res.ok ? res.text() : ''))
+          .then((html) => {
+            if (!html) return;
+            mount.innerHTML = html;
+            const brandEl = mount.querySelector('#siteHeaderBrand');
+            if (mount.dataset.brand && brandEl) brandEl.textContent = mount.dataset.brand;
+            const currentFile = (window.location.pathname.split('/').pop() || 'titlepro.html').toLowerCase();
+            mount.querySelectorAll('.nav-link').forEach((link) => {
+              const hrefFile = (link.getAttribute('href') || '').split('/').pop().toLowerCase();
+              if (hrefFile === currentFile) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+              }
+            });
+            mount.querySelectorAll('script').forEach((oldScript) => {
+              const s = document.createElement('script');
+              s.textContent = oldScript.textContent;
+              oldScript.replaceWith(s);
+            });
+          })
+          .catch(() => {});
+      })();
+    </script>
+
+    <div class="flex flex-1 min-h-0 overflow-hidden">
     <!-- 左側編輯區：左右 1:1 比例，單一直行流暢排版，以簡約分隔線切換區塊 -->
     <aside class="w-1/2 shrink-0 flex flex-col h-full overflow-y-auto z-10 bg-[#161618] border-r border-[#3c3c44]">
         
@@ -848,7 +879,7 @@
     </aside>
 
     <!-- 右側畫布預覽與參考圖板 (深色極簡演播室風格，寬度 1:1) -->
-    <main class="w-1/2 shrink-0 flex flex-col relative bg-[#121214] h-screen overflow-hidden">
+    <main class="w-1/2 shrink-0 flex flex-col relative bg-[#121214] h-full overflow-hidden">
         
         <!-- 畫布主預覽區 -->
         <div class="flex-[6] flex flex-col relative min-h-0 border-b border-[#26262a]">
@@ -919,6 +950,7 @@
         </div>
 
     </main>
+    </div>
 
     <!-- 浮動提示元件 (Dark Mode 通知風格) -->
     <div id="toast" class="fixed bottom-8 right-8 bg-[#202024]/95 backdrop-blur-md text-white border border-[#38383e] px-5 py-2.5 rounded-full shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2.5 pointer-events-none text-xs font-medium">
